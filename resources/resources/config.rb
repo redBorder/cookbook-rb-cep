@@ -1,7 +1,7 @@
 # Cookbook:: rbcep
 # Resource:: config
 
-actions :add, :remove, :register, :deregister
+actions :add, :remove
 default_action :add
 
 attribute :memory, kind_of: Integer, default: 524288
