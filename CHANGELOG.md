@@ -1,6 +1,14 @@
 cookbook-rb-cep CHANGELOG
 ===============
 
+## 1.0.0
+
+  - Miguel Negrón
+    - [5fa9971] Merge pull request #22 from redBorder/improvement/#27292_remove_consul
+  - manegron
+    - [5fa9971] Merge pull request #22 from redBorder/improvement/#27292_remove_consul
+    - [654bdb3] Remove consul dependencies
+
 ## 0.1.6
 
   - manegron
