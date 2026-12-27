@@ -76,6 +76,12 @@ action :add do
       mode '0755'
     end
 
+    # The logs that older versions (running as root) left there
+    execute 'chown the redborder-cep logs' do
+      command "find #{log_dir} -mindepth 1 ! -user #{user} -exec chown #{user}:#{user} {} +"
+      only_if "find #{log_dir} -mindepth 1 ! -user #{user} | grep -q ."
+    end
+
     template '/etc/sysconfig/redborder-cep' do
       source 'cep_sysconfig.erb'
       owner 'root'
