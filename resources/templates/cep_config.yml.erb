@@ -1,19 +1,10 @@
 rest_uri: http://<%= @ipsync %>:<%= @cep_port %>/
-state_file: /etc/redborder-cep/state.json
-sources:
-  - name: kafka
-    class: net.redborder.cep.sources.kafka.KafkaSource
-    properties:
-      zk_connect: "zookeeper.service:2181"
+state_file: /var/lib/redborder-cep/state.json
+kafka_brokers: "kafka.service:9092"
+kafka_group_id: redborder-cep
 sinks:
   - name: syslog
-    class: net.redborder.cep.sinks.syslog.SyslogSink
   - name: kafka
-    class: net.redborder.cep.sinks.kafka.KafkaSink
-    properties:
-      kafka_brokers: "kafka.service:9092"
-parsers:
-  json: net.redborder.cep.sources.parsers.JsonParser
 streams:
 <% if (node["redborder"]["license"]["fmodules"].include?"all" or node["redborder"]["license"]["fmodules"].include?"monitor") %>
   rb_monitor:
