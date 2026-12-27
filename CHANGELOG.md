@@ -1,6 +1,14 @@
 cookbook-rb-cep CHANGELOG
 ===============
 
+## 2.0.0
+
+  - Miguel Negrón
+    - [9d6cf47] Merge pull request #23 from redBorder/feature/siddhi5_engine
+  - manegron
+    - [80e01be] Fix the logs and the syslog sink of redborder-cep
+    - [47bfc0c] Configure redborder-cep 4.0.0
+
 ## 1.0.0
 
   - Miguel Negrón
