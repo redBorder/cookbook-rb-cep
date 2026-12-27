@@ -1,6 +1,13 @@
 cookbook-rb-cep CHANGELOG
 ===============
 
+## 2.1.1
+
+  - Miguel Negrón
+    - [97dcbca] Merge pull request #25 from redBorder/bugfix/port_scan_initiator_flows
+  - manegron
+    - [84888f0] Skip the answers in the port scan rules
+
 ## 2.1.0
 
   - Miguel Negrón
