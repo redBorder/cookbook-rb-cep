@@ -23,6 +23,19 @@ streams:
       sensor_uuid: string
       namespace_uuid: string
 <% end %>
+<% if @streams.include?("rb_monitor_post") %>
+  rb_monitor_post:
+    source: kafka
+    parser: json
+    attributes:
+      value: string
+      monitor: string
+      sensor_name: string
+      sensor_uuid: string
+      type: string
+      timestamp: long
+      namespace_uuid: string
+<% end %>
 <% if @streams.include?("rb_flow_post") %>
   rb_flow_post:
     source: kafka

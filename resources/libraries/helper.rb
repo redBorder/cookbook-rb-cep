@@ -8,7 +8,7 @@ module RbCep
         'flow_port_scan' => %w(rb_flow_post),
         'ips_scan_then_attack' => %w(rb_flow_post rb_event_post),
         'ips_event_burst' => %w(rb_event_post),
-        'monitor_sensor_silent' => %w(rb_monitor),
+        'monitor_sensor_silent' => %w(rb_monitor_post),
       }
     end
 

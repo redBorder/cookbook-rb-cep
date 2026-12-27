@@ -17,11 +17,12 @@ action :add do
     heap_mb = [memory / 1024, 512].max
 
     ipsync, _netsync, _ifsync, _masksync = get_sync
-    # The streams of the config file: the topics of the licensed modules that have sensors
+    # The streams of the config file: the topics of the licensed modules that have sensors. A stream
+    # also reads the topics of its namespaces (<topic>_<namespace uuid>, redborder-cep 4.1.0)
     fmodules = node.dig('redborder', 'license', 'fmodules') || []
     licensed = ->(m) { fmodules.include?('all') || fmodules.include?(m) }
     streams = []
-    streams << 'rb_monitor' if licensed.call('monitor')
+    streams.push('rb_monitor', 'rb_monitor_post') if licensed.call('monitor')
     streams << 'rb_flow_post' if licensed.call('flow')
     streams << 'rb_event_post' if licensed.call('ips') && !ips_nodes.empty?
     streams << 'rb_loc_post' if licensed.call('location') && !flow_nodes.empty?
