@@ -11,6 +11,10 @@ action :add do
     flow_nodes = new_resource.flow_nodes
     cep_port = new_resource.cep_port
     log_dir = new_resource.log_dir
+    # The memory of the service (KB): the heap of its JVM
+    memory = node.dig('redborder', 'memory_services', 'redborder-cep', 'memory').to_i
+    memory = new_resource.memory if memory <= 0
+    heap_mb = [memory / 1024, 512].max
 
     ipsync, _netsync, _ifsync, _masksync = get_sync
     dimensions = {}
@@ -44,24 +48,55 @@ action :add do
       not_if "getent passwd #{user}"
     end
 
+    # The service runs as its user (redborder-cep 4.0.0): it reads the config files and writes the
+    # state of its rules and its logs
     directory '/etc/redborder-cep' do
       owner 'root'
-      group 'root'
-      mode '0770'
+      group user
+      mode '0750'
       action :create
     end
 
+    directory '/var/lib/redborder-cep' do
+      owner user
+      group user
+      mode '0750'
+    end
+
+    # The state of older versions was in /etc/redborder-cep: the service starts again its rules
+    execute 'move the redborder-cep state file' do
+      command 'cp -p /etc/redborder-cep/state.json /var/lib/redborder-cep/state.json && ' \
+              "chown #{user}:#{user} /var/lib/redborder-cep/state.json && rm -f /etc/redborder-cep/state.json"
+      only_if { ::File.exist?('/etc/redborder-cep/state.json') && !::File.exist?('/var/lib/redborder-cep/state.json') }
+    end
+
     directory log_dir do
+      owner user
+      group user
+      mode '0755'
+    end
+
+    # The logs that older versions (running as root) left there
+    execute 'chown the redborder-cep logs' do
+      command "find #{log_dir} -mindepth 1 ! -user #{user} -exec chown #{user}:#{user} {} +"
+      only_if "find #{log_dir} -mindepth 1 ! -user #{user} | grep -q ."
+    end
+
+    template '/etc/sysconfig/redborder-cep' do
+      source 'cep_sysconfig.erb'
       owner 'root'
       group 'root'
-      mode '0755'
+      mode '0644'
+      variables(heap_mb: heap_mb)
+      cookbook 'rbcep'
+      notifies :restart, 'service[redborder-cep]', :delayed
     end
 
     template '/etc/redborder-cep/config.yml' do
       source 'cep_config.yml.erb'
       owner 'root'
-      group 'root'
-      mode '0644'
+      group user
+      mode '0640'
       retries 2
       variables(cep_port: cep_port, ipsync: ipsync,
                 flow_nodes: flow_nodes, vault_nodes: vault_nodes,
@@ -73,8 +108,8 @@ action :add do
     template '/etc/redborder-cep/log4j2.xml' do
       source 'cep_log4j2.xml.erb'
       owner 'root'
-      group 'root'
-      mode '0644'
+      group user
+      mode '0640'
       retries 2
       cookbook 'rbcep'
       notifies :restart, 'service[redborder-cep]', :delayed
@@ -100,7 +135,11 @@ action :remove do
       action :stop
     end
 
-    %w(/etc/redborder-cep).each do |path|
+    file '/etc/sysconfig/redborder-cep' do
+      action :delete
+    end
+
+    %w(/etc/redborder-cep /var/lib/redborder-cep).each do |path|
       directory path do
         recursive true
         action :delete
