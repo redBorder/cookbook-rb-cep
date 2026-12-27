@@ -1,5 +1,17 @@
 module RbCep
   module Helper
+    # The built-in detection rules (templates/rules/<name>.siddhi.erb) and the topics they read
+    def builtin_rules
+      {
+        'vault_bruteforce' => %w(rb_vault_post),
+        'vault_bruteforce_success' => %w(rb_vault_post),
+        'flow_port_scan' => %w(rb_flow_post),
+        'ips_scan_then_attack' => %w(rb_flow_post rb_event_post),
+        'ips_event_burst' => %w(rb_event_post),
+        'monitor_sensor_silent' => %w(rb_monitor),
+      }
+    end
+
     # Function that fills the variables ipsync, netsync, ifsync, masksync
     def get_sync
       ipsync = nil

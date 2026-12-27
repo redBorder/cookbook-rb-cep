@@ -17,11 +17,21 @@ action :add do
     heap_mb = [memory / 1024, 512].max
 
     ipsync, _netsync, _ifsync, _masksync = get_sync
+    # The streams of the config file: the topics of the licensed modules that have sensors
+    fmodules = node.dig('redborder', 'license', 'fmodules') || []
+    licensed = ->(m) { fmodules.include?('all') || fmodules.include?(m) }
+    streams = []
+    streams << 'rb_monitor' if licensed.call('monitor')
+    streams << 'rb_flow_post' if licensed.call('flow')
+    streams << 'rb_event_post' if licensed.call('ips') && !ips_nodes.empty?
+    streams << 'rb_loc_post' if licensed.call('location') && !flow_nodes.empty?
+    streams << 'rb_vault_post' if licensed.call('vault') && !vault_nodes.empty?
+    streams << 'rb_iot' if licensed.call('iot')
     dimensions = {}
     Dir.glob('/var/rb-extensions/*/dimensions.yml') do |item|
       begin
         dimensions.merge!(YAML.load_file(item))
-      rescue StandarError => e
+      rescue StandardError => e
         puts "Error loading #{item}: #{e.message}"
         dimensions
       end
@@ -100,9 +110,29 @@ action :add do
       retries 2
       variables(cep_port: cep_port, ipsync: ipsync,
                 flow_nodes: flow_nodes, vault_nodes: vault_nodes,
-                ips_nodes: ips_nodes, dimensions: dimensions)
+                ips_nodes: ips_nodes, dimensions: dimensions, streams: streams)
       cookbook 'rbcep'
       notifies :restart, 'service[redborder-cep]', :delayed
+    end
+
+    # Built-in detection rules: a rule is installed when all the streams it reads are in the
+    # config file, and removed when one of them is not (redborder-cep skips a rule it cannot compile)
+    directory '/etc/redborder-cep/rules.d' do
+      owner 'root'
+      group user
+      mode '0750'
+    end
+
+    builtin_rules.each do |rule, topics|
+      template "/etc/redborder-cep/rules.d/#{rule}.siddhi" do
+        source "rules/#{rule}.siddhi.erb"
+        owner 'root'
+        group user
+        mode '0640'
+        cookbook 'rbcep'
+        action((topics - streams).empty? ? :create : :delete)
+        notifies :restart, 'service[redborder-cep]', :delayed
+      end
     end
 
     template '/etc/redborder-cep/log4j2.xml' do
