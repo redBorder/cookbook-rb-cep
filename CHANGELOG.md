@@ -1,6 +1,14 @@
 cookbook-rb-cep CHANGELOG
 ===============
 
+## 2.1.0
+
+  - Miguel Negrón
+    - [bda7d7b] Merge pull request #24 from redBorder/feature/builtin_detection_rules
+  - manegron
+    - [42dbdff] Read the monitor data of the namespaces in the silent sensor rule
+    - [ea3efe4] Install the built-in detection rules of redborder-cep
+
 ## 2.0.0
 
   - Miguel Negrón
