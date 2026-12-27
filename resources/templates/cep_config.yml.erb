@@ -2,11 +2,14 @@ rest_uri: http://<%= @ipsync %>:<%= @cep_port %>/
 state_file: /var/lib/redborder-cep/state.json
 kafka_brokers: "kafka.service:9092"
 kafka_group_id: redborder-cep
+# The built-in detection rules (one Siddhi app per file) and the topic of their detections
+rules_dir: /etc/redborder-cep/rules.d
+detections_topic: rb_cep
 sinks:
   - name: syslog
   - name: kafka
 streams:
-<% if (node["redborder"]["license"]["fmodules"].include?"all" or node["redborder"]["license"]["fmodules"].include?"monitor") %>
+<% if @streams.include?("rb_monitor") %>
   rb_monitor:
     source: kafka
     parser: json
@@ -17,8 +20,23 @@ streams:
       uuid: string
       type: string
       timestamp: long
+      sensor_uuid: string
+      namespace_uuid: string
 <% end %>
-<% if (node["redborder"]["license"]["fmodules"].include?"all" or node["redborder"]["license"]["fmodules"].include?"flow") %>
+<% if @streams.include?("rb_monitor_post") %>
+  rb_monitor_post:
+    source: kafka
+    parser: json
+    attributes:
+      value: string
+      monitor: string
+      sensor_name: string
+      sensor_uuid: string
+      type: string
+      timestamp: long
+      namespace_uuid: string
+<% end %>
+<% if @streams.include?("rb_flow_post") %>
   rb_flow_post:
     source: kafka
     parser: json
@@ -49,8 +67,10 @@ streams:
       ip_as_name: string
       ip_country_code: string
       tcp_flags: string
+      namespace_uuid: string
+      organization_uuid: string
 <% end %>
-<% if (node["redborder"]["license"]["fmodules"].include?"all" or node["redborder"]["license"]["fmodules"].include?"ips") and @ips_nodes.size>0 %>
+<% if @streams.include?("rb_event_post") %>
   rb_event_post:
     source: kafka
     parser: json
@@ -87,9 +107,10 @@ streams:
       sensor_uuid: string
       sig_generator: int
       sensor_name: string
-      classification: string
+      namespace_uuid: string
+      organization_uuid: string
 <% end %>
-<% if (node["redborder"]["license"]["fmodules"].include?"all" or node["redborder"]["license"]["fmodules"].include?"location") and @flow_nodes.size>0 %>
+<% if @streams.include?("rb_loc_post") %>
   rb_loc_post:
     source: kafka
     parser: json
@@ -106,7 +127,7 @@ streams:
       service_provider_uuid: string
       market_uuid: string
 <% end %>
-<% if (node["redborder"]["license"]["fmodules"].include?"all" or node["redborder"]["license"]["fmodules"].include?"vault") and @vault_nodes.size>0 %>
+<% if @streams.include?("rb_vault_post") %>
   rb_vault_post:
     source: kafka
     parser: json
@@ -128,11 +149,14 @@ streams:
       target: string
       source: string
       status: string
+      <% (%w(namespace_uuid organization_uuid) - @dimensions.keys).each do |key| %>
+      <%= key %>: string
+      <% end %>
       <% @dimensions.each do |key, value| %>
       <%= key %>: <%= value["type"] %>
       <% end %>
 <% end %>
-<% if (node["redborder"]["license"]["fmodules"].include?"all" or node["redborder"]["license"]["fmodules"].include?"iot") %>
+<% if @streams.include?("rb_iot") %>
   rb_iot:
     source: kafka
     parser: json
