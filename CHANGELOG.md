@@ -1,6 +1,13 @@
 cookbook-rb-cep CHANGELOG
 ===============
 
+## 2.1.2
+
+  - Miguel Negrón
+    - [71e20bf] Merge pull request #26 from redBorder/feature/sbom
+  - manegron
+    - [71e20bf] Generate the SBOM and the vulnerability report of each release
+
 ## 2.1.1
 
   - Miguel Negrón
