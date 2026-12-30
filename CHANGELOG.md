@@ -1,6 +1,13 @@
 cookbook-rb-cep CHANGELOG
 ===============
 
+## 2.1.3
+
+  - Miguel Negrón
+    - [b99268c] Merge pull request #27 from redBorder/improvement/#27985_pin_ci_tools
+  - manegron
+    - [dc76b74] Pin the CI tools and restrict the workflow token
+
 ## 2.1.2
 
   - Miguel Negrón
