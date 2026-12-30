@@ -1,6 +1,13 @@
 cookbook-rb-cep CHANGELOG
 ===============
 
+## 2.1.5
+
+  - Miguel Negrón
+    - [2a0049e] Merge pull request #32 from redBorder/improvement/#28026_cookbook_sbom_deps
+  - manegron
+    - [2a2ffc2] Add the cookbook dependencies and the installed packages to the SBOM
+
 ## 2.1.4
 
   - Miguel Negrón
