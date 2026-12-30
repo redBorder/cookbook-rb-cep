@@ -1,6 +1,13 @@
 cookbook-rb-cep CHANGELOG
 ===============
 
+## 2.1.4
+
+  - Miguel Negrón
+    - [04e1e9a] Merge pull request #31 from redBorder/improvement/#28023_actions_node24
+  - manegron
+    - [d5e8b2b] Update the pinned actions to their Node 24 versions
+
 ## 2.1.3
 
   - Miguel Negrón
